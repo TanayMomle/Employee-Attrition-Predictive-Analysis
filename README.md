@@ -81,12 +81,15 @@ One thing to note: the dataset is imbalanced. Only around 16% of the employees h
 ```
 Employee-Attrition-Predictive-Analysis/
 │
-├── data/                 # dataset csv file goes here
+├── data/                 # dataset csv file
+│   └── WA_Fn-UseC_-HR-Employee-Attrition.csv
 ├── notebook/             # jupyter notebook with all the analysis
 │   └── Employee_Attrition_Analysis.ipynb
-├── models/               # saved / trained model files
+├── models/               # saved model
+│   └── best_model.pkl    # tuned logistic regression pipeline (not pushed to git)
 ├── reports/              # written observations and results
-├── images/               # plots and charts exported from the notebook
+│   └── model_report.md
+├── images/               # plots exported from the notebook
 ├── README.md
 ├── requirements.txt
 └── LICENSE
@@ -98,22 +101,36 @@ Employee-Attrition-Predictive-Analysis/
 - Jupyter Notebook
 - pandas, numpy - data handling
 - matplotlib, seaborn - visualisation
-- scikit-learn - preprocessing and machine learning models
-- imbalanced-learn - handling the class imbalance (SMOTE)
+- scikit-learn - preprocessing, models, GridSearchCV and the evaluation metrics
+- imbalanced-learn - kept for handling the class imbalance in the future work
 - joblib - saving the trained model
+
+### Algorithms used
+
+- Logistic Regression (with StandardScaler inside a pipeline)
+- Decision Tree Classifier
+- Random Forest Classifier
+- Gradient Boosting Classifier
+
+### Evaluation metrics
+
+Accuracy, Precision, Recall, F1 Score and ROC-AUC, along with the confusion matrix and the
+classification report. Since the data is imbalanced, the model was finally picked on ROC-AUC
+and F1 rather than accuracy.
 
 ## Project Workflow
 
 1. Load the dataset and check its shape, data types and missing values
 2. Exploratory data analysis - univariate and bivariate analysis against attrition
-3. Data preprocessing - drop useless columns, encode categorical features, scale numeric ones
-4. Feature selection - correlation check and feature importance
-5. Train-test split (stratified, since the data is imbalanced)
-6. Model building - Logistic Regression, Decision Tree, Random Forest, Gradient Boosting etc.
+3. Data preprocessing - drop the 4 useless columns and one-hot encode the 7 text columns
+   (30 features become 44)
+4. Feature selection - correlation check and Random Forest feature importance
+5. Train-test split - 80/20, stratified, `random_state=42`
+6. Model building - Logistic Regression, Decision Tree, Random Forest, Gradient Boosting
 7. Model evaluation - confusion matrix, classification report, ROC-AUC
-8. Compare all the models in one table
-9. Hyperparameter tuning on the best model using GridSearchCV
-10. Save the final model into the `models/` folder
+8. Compare all the models in one table and pick the best on ROC-AUC
+9. Hyperparameter tuning on the best model using GridSearchCV (5-fold stratified CV)
+10. Save the final model as `models/best_model.pkl`
 11. Write down the conclusion and future scope
 
 ## Installation
@@ -158,19 +175,43 @@ jupyter notebook
 
 and open `notebook/Employee_Attrition_Analysis.ipynb`.
 
+## Results
+
+All four models were tested on the same 294 row test set.
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.8605 | 0.6154 | 0.3404 | 0.4384 | 0.8079 |
+| Gradient Boosting | 0.8503 | 0.5882 | 0.2128 | 0.3125 | 0.7941 |
+| Random Forest | 0.8265 | 0.3333 | 0.0851 | 0.1356 | 0.8009 |
+| Decision Tree | 0.8333 | 0.4444 | 0.1702 | 0.2462 | 0.6594 |
+
+Logistic Regression was the best on ROC-AUC, so it was tuned with GridSearchCV. The best
+parameters were `C=0.1` and `solver='lbfgs'` with a cross validation ROC-AUC of 0.8398.
+
+**Final tuned model:** Accuracy 0.8639, Precision 0.6400, Recall 0.3404, F1 0.4444,
+ROC-AUC 0.8086.
+
+The main things that came out of the analysis were that overtime, frequent business travel,
+junior job roles, low salary and fewer years in the company are linked with higher attrition.
+The weak point of the model is recall - it still misses about two out of three employees who
+actually leave, mostly because only 16% of the data belongs to that class. A detailed writeup
+is in [reports/model_report.md](reports/model_report.md).
+
 ## Future Phases
 
-This is Phase 1 of the project, which only sets up the project structure and documentation.
+All six phases planned for this project are complete.
 
 - **Phase 1** - Project setup, folder structure, README, requirements, empty notebook (done)
-- **Phase 2** - Loading the dataset and exploratory data analysis
-- **Phase 3** - Data preprocessing and feature selection
-- **Phase 4** - Model building and evaluation
-- **Phase 5** - Model comparison and hyperparameter tuning
-- **Phase 6** - Saving the final model and writing the conclusion
+- **Phase 2** - Loading the dataset and basic understanding (done)
+- **Phase 3** - Exploratory data analysis (done)
+- **Phase 4** - Data preprocessing and feature selection (done)
+- **Phase 5** - Train-test split, model building and evaluation (done)
+- **Phase 6** - Hyperparameter tuning, saving the model and conclusions (done)
 
-If time permits, I would also like to build a small Streamlit app on top of the saved model
-so that the prediction can be tried out through a simple form.
+The next things I want to try are SMOTE or class weights to improve recall, threshold tuning
+instead of the default 0.5, and a small Streamlit app on top of the saved model so that the
+prediction can be tried out through a simple form.
 
 ## Author
 
